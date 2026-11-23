@@ -18,7 +18,7 @@ export const site = {
 		'Software engineer building fast, careful products for the web.',
 	url: resolveSiteUrl(),
 	locale: 'en_US',
-	repository: 'https://github.com/almeidazs/almeidazs.com',
+	repository: 'https://github.com/almeidazs/portfolio',
 	// A constant keeps the footer prerenderable (no `new Date()` at render).
 	copyrightYear: 2026,
 	author: {
