@@ -23,3 +23,5 @@ pre-push:
           run: bun run typecheck
         - name: test
           run: bun test
+        - name: react-doctor
+          run: bun run doctor
