@@ -13,7 +13,7 @@ const resolveSiteUrl = (): string => {
 export const site = {
 	name: 'Hiago Almeida',
 	handle: 'almeidazs',
-	title: 'Hiago Almeida · Software Engineer',
+	title: 'Hiago Almeida - Software Engineer',
 	description:
 		'Software engineer building fast, careful products for the web.',
 	url: resolveSiteUrl(),

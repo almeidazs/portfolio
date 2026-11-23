@@ -19,7 +19,7 @@ export const generateMetadata = async ({
 		return {};
 	}
 	return pageMetadata({
-		title: `${company.company} · Experience`,
+		title: `${company.company} - Experience`,
 		description: company.summary,
 		path: `/experience/${company.slug}`,
 	});

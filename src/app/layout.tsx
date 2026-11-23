@@ -14,7 +14,7 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
 	...pageMetadata({ path: '/' }),
 	metadataBase: new URL(site.url),
-	title: { default: site.title, template: `%s · ${site.name}` },
+	title: { default: site.title, template: `%s - ${site.name}` },
 	authors: [{ name: site.author.name, url: site.url }],
 	creator: site.author.name,
 };
