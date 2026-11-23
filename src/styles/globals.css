@@ -1,0 +1,618 @@
+@import 'tailwindcss';
+
+/*
+ * Foundations approved 2026-11-22 (see DESIGN.md).
+ * Monochrome graphite paper, dark only. Every colour is a role token;
+ * components use the Tailwind utilities generated from them (`text-muted`,
+ * `bg-fill-1`…).
+ */
+:root {
+	--color-surface: oklch(0.205 0 0);
+	--color-text: oklch(0.9 0 0);
+	--color-text-strong: oklch(0.97 0 0);
+	--color-text-muted: oklch(0.67 0 0);
+	--color-text-placeholder: oklch(0.52 0 0);
+	--color-text-disabled: oklch(0.45 0 0);
+	--color-fill-1: oklch(0.235 0 0);
+	--color-fill-2: oklch(0.29 0 0);
+	--color-border: oklch(1 0 0 / 0.1);
+	--color-border-hover: oklch(1 0 0 / 0.2);
+	--color-divider: oklch(1 0 0 / 0.07);
+	--color-tint-hover: oklch(1 0 0 / 0.04);
+	--color-tint-pressed: oklch(1 0 0 / 0.08);
+	--color-scribble: oklch(0.9 0 0 / 0.4);
+	--color-scribble-active: oklch(0.97 0 0 / 0.85);
+	--color-primary: oklch(0.32 0 0);
+	--color-primary-hover: oklch(0.37 0 0);
+	--color-primary-pressed: oklch(0.29 0 0);
+	--color-on-primary: oklch(0.97 0 0);
+	--color-focus: oklch(0.8 0 0);
+	--color-danger-text: oklch(0.74 0.13 25);
+	--color-success-text: oklch(0.78 0.11 150);
+	--shadow-float:
+		0 1px 0 oklch(1 0 0 / 0.05) inset, 0 24px 48px -16px oklch(0 0 0 / 0.7),
+		0 0 0 1px var(--color-border);
+	--grain-opacity: 0.07;
+	--mottle: oklch(1 0 0 / 0.035);
+}
+
+@theme inline {
+	--color-surface: var(--color-surface);
+	--color-text: var(--color-text);
+	--color-strong: var(--color-text-strong);
+	--color-muted: var(--color-text-muted);
+	--color-placeholder: var(--color-text-placeholder);
+	--color-disabled: var(--color-text-disabled);
+	--color-fill-1: var(--color-fill-1);
+	--color-fill-2: var(--color-fill-2);
+	--color-border: var(--color-border);
+	--color-border-hover: var(--color-border-hover);
+	--color-divider: var(--color-divider);
+	--color-tint-hover: var(--color-tint-hover);
+	--color-tint-pressed: var(--color-tint-pressed);
+	--color-scribble: var(--color-scribble);
+	--color-scribble-active: var(--color-scribble-active);
+	--color-primary: var(--color-primary);
+	--color-primary-hover: var(--color-primary-hover);
+	--color-primary-pressed: var(--color-primary-pressed);
+	--color-on-primary: var(--color-on-primary);
+	--color-focus: var(--color-focus);
+	--color-danger: var(--color-danger-text);
+	--color-success: var(--color-success-text);
+	--shadow-float: var(--shadow-float);
+
+	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@theme {
+	/* Type: named by use, sizes paired with line heights. */
+	--text-label: 0.8125rem;
+	--text-label--line-height: 1.25rem;
+	--text-small: 0.875rem;
+	--text-small--line-height: 1.25rem;
+	--text-body: 1.0625rem;
+	--text-body--line-height: 1.8125rem;
+	--text-title: 1.625rem;
+	--text-title--line-height: 2rem;
+	--text-display: clamp(2.25rem, 6vw, 2.875rem);
+	--text-display--line-height: 1.05;
+
+	--radius-sm: 4px;
+	--radius-md: 8px;
+	--radius-lg: 14px;
+
+	--container-column: 37rem;
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+	--duration-quick: 150ms;
+	--duration-fast: 250ms;
+	--duration-medium: 350ms;
+	--duration-draw: 700ms;
+
+	/* Paper texture: fine grain (inline SVG noise) over soft mottling (radial
+	   gradients; low-frequency SVG noise bands into visible rings). */
+	--texture-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.35'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
+	body {
+		@apply bg-surface text-body text-text font-sans antialiased;
+		position: relative;
+		isolation: isolate;
+	}
+
+	/* Fixed, non-interactive texture layers behind all content. */
+	body::before,
+	body::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+	body::before {
+		background-image:
+			radial-gradient(42% 38% at 18% 22%, var(--mottle), transparent 72%),
+			radial-gradient(36% 44% at 84% 30%, var(--mottle), transparent 70%),
+			radial-gradient(48% 36% at 62% 78%, var(--mottle), transparent 74%),
+			radial-gradient(30% 34% at 10% 82%, var(--mottle), transparent 70%);
+	}
+	body::after {
+		background-image: var(--texture-grain);
+		opacity: var(--grain-opacity);
+	}
+
+	::selection {
+		background-color: var(--color-tint-pressed);
+		color: var(--color-text-strong);
+	}
+
+	/* Keyboard-only focus ring, same everywhere. */
+	:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+		border-radius: var(--radius-sm);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-delay: 0ms !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
+
+@layer components {
+	/* Intro copy: the second paragraph steps back; bold words step forward. */
+	.intro-copy p + p {
+		@apply text-muted;
+	}
+	.intro-copy strong {
+		@apply text-strong font-semibold;
+	}
+
+	/* Scribble link: hand-drawn underline that re-traces on hover/focus. */
+	.scribble-link,
+	.circled-link {
+		@apply text-strong relative inline-block;
+	}
+	.scribble-link {
+		white-space: nowrap;
+	}
+	.scribble-underline,
+	.scribble-circle {
+		@apply pointer-events-none absolute overflow-visible;
+	}
+	.scribble-underline {
+		left: -2px;
+		bottom: -4px;
+		width: calc(100% + 4px);
+		height: 7px;
+	}
+	.scribble-circle {
+		inset: -6px -9px;
+		width: calc(100% + 18px);
+		height: calc(100% + 12px);
+	}
+	.scribble-underline path,
+	.scribble-circle path {
+		fill: none;
+		stroke: var(--color-scribble);
+		stroke-width: 1.3;
+		stroke-linecap: round;
+		vector-effect: non-scaling-stroke;
+		stroke-dasharray: 1;
+		stroke-dashoffset: 0;
+		transition: stroke var(--duration-quick) ease;
+	}
+	:is(.scribble-link, .circled-link):is(:hover, :focus-visible) path {
+		stroke: var(--color-scribble-active);
+		animation: scribble-trace var(--duration-draw) var(--ease-draw);
+	}
+	:is(.scribble-link, .circled-link):active {
+		@apply text-muted;
+	}
+
+	/* Signature (shown in the Ask box). */
+	.signature {
+		@apply text-strong w-auto overflow-visible;
+	}
+	.signature path {
+		fill: currentColor;
+		stroke: currentColor;
+		stroke-width: 0.6;
+	}
+
+	/* Heading anchor: "#" in the left margin on wide screens, after the
+	   title on narrow ones; visible on hover or keyboard focus. */
+	.heading {
+		@apply relative;
+	}
+	.heading-anchor {
+		@apply text-placeholder ml-2 font-mono text-[1rem] font-medium no-underline opacity-0 transition-[opacity,color] duration-150;
+		&:hover {
+			@apply text-strong;
+		}
+		&:focus-visible {
+			@apply opacity-100;
+		}
+	}
+	.heading:hover .heading-anchor {
+		@apply opacity-100;
+	}
+	@media (width >= 48rem) {
+		.heading-anchor {
+			@apply absolute top-0 -left-6 ml-0;
+		}
+	}
+	@media (hover: none) {
+		.heading-anchor {
+			@apply opacity-100;
+		}
+	}
+
+	/* Case study facts strip. */
+	.meta-label {
+		@apply text-muted font-mono text-[0.75rem] leading-4 tracking-[0.08em] uppercase;
+	}
+	.meta-value {
+		@apply text-strong mt-1 text-[0.9375rem] leading-[1.375rem];
+	}
+
+	/* Code block with a copy button (button only once scripts run). */
+	.code-block {
+		@apply relative;
+	}
+	.code-copy {
+		@apply bg-fill-1 text-muted absolute top-2 right-2 hidden h-6.5 items-center gap-1.5 rounded-full px-2 text-[0.75rem] opacity-0 shadow-[0_0_0_1px_var(--color-border)] transition-[opacity,color,box-shadow] duration-150;
+		&:hover {
+			@apply text-strong shadow-[0_0_0_1px_var(--color-border-hover)];
+		}
+		&[data-copied] {
+			@apply text-success;
+		}
+	}
+	.js .code-copy {
+		display: inline-flex;
+	}
+	.code-block:hover .code-copy,
+	.code-copy:focus-visible,
+	.code-copy[data-copied] {
+		@apply opacity-100;
+	}
+	/* Touch screens have no hover: the button stays visible in its own strip
+	   above the code instead of covering the first line. */
+	@media (hover: none) {
+		.code-copy {
+			@apply opacity-100;
+		}
+		.js .code-block pre {
+			padding-top: 2.75rem;
+		}
+	}
+
+	/* Sketch diagrams: hand-drawn strokes (roughjs) in a quiet frame. */
+	/* Edge to edge on phones (bleeds over the 24px gutter) for legibility. */
+	.sketch-figure {
+		@apply bg-fill-1 -mx-6 my-10 px-2 pt-5 pb-4 shadow-[0_1px_0_var(--color-border),0_-1px_0_var(--color-border)] sm:mx-0 sm:rounded-lg sm:px-6 sm:pt-6 sm:shadow-[0_0_0_1px_var(--color-border)];
+	}
+	.sketch {
+		@apply text-strong overflow-visible;
+	}
+	.sketch .sketch-stroke,
+	.sketch .sketch-dashed {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.sketch .sketch-dashed {
+		stroke-dasharray: 2 5;
+	}
+	.sketch .sketch-filled {
+		fill: currentColor;
+	}
+	.sketch .sketch-bg {
+		fill: var(--color-fill-1);
+		stroke: none;
+	}
+	.sketch path.sketch-muted {
+		stroke: var(--color-text-muted);
+	}
+	.sketch path.sketch-faint {
+		stroke: var(--color-border-hover);
+	}
+	.sketch-text {
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		fill: var(--color-text-strong);
+	}
+	.sketch-text.sketch-muted {
+		fill: var(--color-text-muted);
+	}
+	.sketch-text-sm {
+		font-size: 11px;
+	}
+	.sketch-dim {
+		transition: opacity var(--duration-fast) var(--ease-out);
+	}
+	.sketch-dim.is-dim {
+		opacity: 0.2;
+	}
+	.sketch .sketch-tint {
+		fill: var(--color-tint-pressed);
+		stroke: none;
+	}
+
+	/* Timed events of a run, each delayed to its moment by `--at`. */
+	.sketch .sketch-event .sketch-stroke {
+		animation: none;
+		stroke-dasharray: none;
+		stroke-dashoffset: 0;
+	}
+	.sketch-event-flash {
+		opacity: 0;
+		animation: event-flash 1600ms var(--ease-out) var(--at) forwards;
+	}
+	.sketch .sketch-event-flash .sketch-stroke {
+		stroke-width: 2;
+	}
+	.sketch-event-show {
+		opacity: 0;
+		animation: reveal 400ms var(--ease-out) var(--at) forwards;
+	}
+	.sketch-event-blip {
+		opacity: 0;
+		animation: event-blip 1900ms var(--ease-out) var(--at) forwards;
+	}
+	.sketch .sketch-event-draw .sketch-stroke {
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		animation: scribble-trace 550ms var(--ease-draw) var(--at) forwards;
+		animation-timeline: auto;
+	}
+
+	/* Transparent tap targets laid over a drawing's boxes. */
+	.sketch-target {
+		@apply absolute cursor-pointer rounded-md;
+		&:hover {
+			@apply bg-tint-hover;
+		}
+		&[aria-pressed='true'] {
+			@apply bg-tint-pressed;
+		}
+	}
+	.sketch-button {
+		@apply text-strong decoration-border cursor-pointer underline underline-offset-4 transition-colors duration-150 hover:decoration-current;
+	}
+	.sketch-result {
+		opacity: 0;
+		animation: reveal var(--duration-fast) var(--ease-out) forwards;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		/* Strokes draw themselves as the drawing scrolls into view. */
+		@supports (animation-timeline: view()) {
+			.sketch .sketch-stroke {
+				stroke-dasharray: 1;
+				stroke-dashoffset: 1;
+				animation: scribble-trace linear both;
+				animation-timeline: view();
+				animation-range: entry 0% cover 40%;
+			}
+			.sketch .sketch-text {
+				animation: fade-in linear both;
+				animation-timeline: view();
+				animation-range: entry 20% cover 45%;
+			}
+		}
+		/* A step revealed by a click draws in time, not with the scroll. */
+		.sketch .sketch-enter .sketch-stroke {
+			stroke-dasharray: 1;
+			animation: scribble-trace 650ms var(--ease-draw) both;
+		}
+		.sketch .sketch-enter .sketch-text {
+			animation: fade-in 400ms 250ms var(--ease-out) both;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sketch-token {
+			display: none;
+		}
+	}
+
+	/* Ask: the question box, streaming caret and "thinking" dots. */
+	.ask-box {
+		@apply bg-fill-1 rounded-lg shadow-[0_0_0_1px_var(--color-border)] transition-shadow duration-150;
+		&:focus-within {
+			@apply shadow-[0_0_0_1px_var(--color-border-hover)];
+		}
+	}
+	.is-streaming .answer > p:last-child::after {
+		content: '';
+		@apply bg-text ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.2em];
+		animation: caret 1s steps(2, start) infinite;
+	}
+	.thinking::after {
+		content: '…';
+		@apply inline-block w-[1.5ch] overflow-hidden align-bottom;
+		animation: thinking 1.2s steps(4, end) infinite;
+	}
+
+	/* Next up: the closing block of a detail page. */
+	.next-up {
+		@apply hover:bg-tint-hover active:bg-tint-pressed -mx-3 flex items-baseline justify-between gap-4 rounded-md px-3 py-2.5 transition-colors duration-150;
+	}
+
+	/* Experience: a company as one clickable block (borderless: hover tints). */
+	.company-card {
+		@apply hover:bg-tint-hover active:bg-tint-pressed -mx-4 block rounded-lg px-4 py-5 transition-colors duration-150;
+	}
+
+	/* Experience timeline: a hand-drawn rail with a ring per chapter. */
+	.timeline-item {
+		@apply grid scroll-mt-8 grid-cols-[1.75rem_1fr] gap-x-4;
+	}
+	.timeline-rail {
+		@apply relative flex flex-col items-center;
+	}
+	.timeline-marker {
+		@apply mt-[0.1rem] size-4 shrink-0;
+	}
+	.timeline-line {
+		@apply mt-1.5 w-2.5 flex-1;
+	}
+	.timeline-item:target .timeline-marker path {
+		stroke-width: 2.25;
+	}
+	/* A chapter's ring draws as it enters; its rail is complete by the time
+	   the chapter's middle reaches the middle of the screen. */
+	.timeline-marker path.sketch-stroke {
+		animation-range: entry 0% entry 100%;
+	}
+	.timeline-line path.sketch-stroke {
+		animation-range: cover 0% cover 50%;
+	}
+	.timeline-item code {
+		@apply bg-fill-2 rounded-sm px-1 py-px font-mono text-[0.85em];
+	}
+	.timeline-anchor {
+		@apply hover:text-text transition-colors duration-150;
+	}
+
+	/* Email composer. */
+	/* Native modal <dialog> spanning the viewport, transparent: the panel
+	   inside is a bottom sheet on phones and sits above the trigger on larger
+	   screens. */
+	.composer-layer {
+		@apply fixed inset-0 m-0 size-full max-h-none max-w-none bg-transparent p-0;
+	}
+	.composer-layer::backdrop {
+		background: transparent;
+	}
+	.composer {
+		@apply bg-fill-1 text-text shadow-float absolute inset-x-0 bottom-0 overflow-hidden;
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		transform-origin: bottom right;
+	}
+	.composer-layer[open] .composer {
+		animation: composer-in var(--duration-medium) var(--ease-out);
+	}
+	@media (width >= 40rem) {
+		.composer {
+			inset: auto var(--composer-right, 1.5rem)
+				var(--composer-bottom, 5rem) auto;
+			width: 24rem;
+			padding-bottom: 0;
+			border-radius: var(--radius-lg);
+		}
+	}
+	.field-row {
+		@apply border-divider focus-within:bg-tint-hover flex h-11 items-center gap-3 border-b px-4;
+	}
+	.field-label {
+		@apply text-muted text-small w-14 shrink-0;
+	}
+	.kbd {
+		@apply text-muted inline-block rounded-sm px-1 py-px font-mono text-[0.6875rem] shadow-[inset_0_0_0_1px_var(--color-border)];
+	}
+	.primary-pill {
+		@apply bg-primary text-on-primary text-small inline-flex h-8 min-w-16 items-center justify-center rounded-full px-3.5 font-medium transition-[background-color,transform] duration-150;
+		&:hover:not(:disabled) {
+			@apply bg-primary-hover;
+		}
+		&:active:not(:disabled) {
+			@apply bg-primary-pressed scale-[0.97];
+		}
+		&:disabled {
+			@apply bg-tint-hover text-disabled cursor-not-allowed;
+		}
+	}
+}
+
+@keyframes scribble-trace {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes event-flash {
+	12%,
+	55% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0.45;
+	}
+}
+
+@keyframes event-blip {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	15%,
+	75% {
+		opacity: 1;
+		transform: none;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes reveal {
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes caret {
+	to {
+		visibility: hidden;
+	}
+}
+
+@keyframes thinking {
+	from {
+		width: 0;
+	}
+}
+
+@keyframes composer-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px) scale(0.98);
+	}
+}
+
+/* rehype-pretty-code (single Shiki theme, colours inline). */
+@layer components {
+	[data-rehype-pretty-code-figure] {
+		@apply my-8;
+	}
+	[data-rehype-pretty-code-figure] pre {
+		@apply bg-fill-1 overflow-x-auto rounded-lg py-4 font-mono text-[0.8125rem] leading-6 shadow-[0_0_0_1px_var(--color-border)];
+	}
+	[data-rehype-pretty-code-figure] code {
+		@apply grid;
+	}
+	[data-rehype-pretty-code-figure] [data-line] {
+		@apply px-5;
+	}
+	[data-rehype-pretty-code-title] {
+		@apply text-muted rounded-t-lg px-5 py-2.5 font-mono text-xs shadow-[0_0_0_1px_var(--color-border)];
+	}
+	[data-rehype-pretty-code-title] + pre {
+		@apply rounded-t-none;
+	}
+	:not(pre) > code {
+		@apply bg-fill-2 rounded-sm px-1.5 py-0.5 font-mono text-[0.85em];
+	}
+}
