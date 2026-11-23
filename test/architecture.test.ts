@@ -47,7 +47,7 @@ describe('architecture', () => {
 
 	test('app/ contains only route files', () => {
 		const routeFile =
-			/(?:^|\/)(?:page|layout|not-found|error|loading|route|template|default|opengraph-image|twitter-image|sitemap|robots|manifest)\.(?:tsx?|mdx?)$/u;
+			/(?:^|\/)(?:page|layout|not-found|error|loading|route|template|default|icon|apple-icon|opengraph-image|twitter-image|sitemap|robots|manifest)\.(?:tsx?|mdx?)$/u;
 		const stray = scan('src/app/**/*').filter(
 			(file) => !routeFile.test(file)
 		);

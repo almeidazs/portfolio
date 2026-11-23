@@ -22,3 +22,8 @@ export interface OgCardProps {
 export interface SlugParams {
 	params: Promise<{ slug: string }>;
 }
+
+export interface IconMarkProps {
+	/** Corner radius in px; 0 for Apple touch icons (iOS masks them). */
+	radius: number;
+}
