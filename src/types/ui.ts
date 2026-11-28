@@ -46,6 +46,11 @@ export interface EmailComposerProps {
 	email: string;
 }
 
+/** What a caller can prefill when it opens the compose dialog. */
+export interface ComposerDraft {
+	subject?: string;
+}
+
 export type CopyStatus = 'copied' | 'failed' | 'idle';
 
 /** Where the compose dialog sits on desktop, measured from the viewport. */

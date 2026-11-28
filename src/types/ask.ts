@@ -43,7 +43,6 @@ export interface AnswerProps {
 }
 
 export interface AskChatProps {
-	email: string;
 	/** Rendered on the server (the signature) and shown in the question box. */
 	mark: ReactNode;
 }
@@ -68,13 +67,11 @@ export interface AskFormProps {
 }
 
 export interface AskNoticeProps {
-	email: string;
 	code: AskErrorCode;
 	onRetry: () => void;
 }
 
 export interface TurnLimitProps {
-	email: string;
 	onStartOver: () => void;
 }
 

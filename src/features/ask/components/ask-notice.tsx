@@ -1,5 +1,5 @@
 import { ScribbleButton } from '@/components/scribble-button';
-import { ScribbleLink } from '@/components/scribble-link';
+import { ASK_EMAIL_SUBJECT, openEmailComposer } from '@/shared/composer';
 import type { AskErrorCode, AskNoticeProps, TurnLimitProps } from '@/types/ask';
 
 const errorCopy: Record<AskErrorCode, string> = {
@@ -11,10 +11,12 @@ const errorCopy: Record<AskErrorCode, string> = {
 	unavailable: "The assistant isn't available right now.",
 };
 
+const emailMe = () => openEmailComposer({ subject: ASK_EMAIL_SUBJECT });
+
 const retryable = new Set<AskErrorCode>(['bad_request', 'unavailable']);
 
 /** A failed request: what happened, and a way out (retry and/or email). */
-export const AskNotice = ({ email, code, onRetry }: AskNoticeProps) => (
+export const AskNotice = ({ code, onRetry }: AskNoticeProps) => (
 	<p className="text-muted" role="alert">
 		{errorCopy[code]}{' '}
 		{retryable.has(code) ? (
@@ -23,14 +25,14 @@ export const AskNotice = ({ email, code, onRetry }: AskNoticeProps) => (
 				or{' '}
 			</>
 		) : null}
-		<ScribbleLink href={`mailto:${email}`}>email me</ScribbleLink>.
+		<ScribbleButton onClick={emailMe}>email me</ScribbleButton>.
 	</p>
 );
 
-export const TurnLimit = ({ email, onStartOver }: TurnLimitProps) => (
+export const TurnLimit = ({ onStartOver }: TurnLimitProps) => (
 	<p className="text-muted">
 		{"That's all the questions for this chat. Let's continue over "}
-		<ScribbleLink href={`mailto:${email}`}>email</ScribbleLink>, or{' '}
+		<ScribbleButton onClick={emailMe}>email</ScribbleButton>, or{' '}
 		<ScribbleButton onClick={onStartOver}>start over</ScribbleButton>.
 	</p>
 );

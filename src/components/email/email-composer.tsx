@@ -4,8 +4,10 @@ import { MailIcon, XIcon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
 
+import { onEmailComposerOpen } from '@/shared/composer';
 import { MAILTO_SOFT_LIMIT, buildMailto } from '@/shared/mailto';
 import type {
+	ComposerDraft,
 	ComposerPosition,
 	CopyStatus,
 	EmailComposerProps,
@@ -30,27 +32,83 @@ export const EmailComposer = ({ email }: EmailComposerProps) => {
 	const [position, setPosition] = useState<ComposerPosition>();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const addressRef = useRef<HTMLInputElement>(null);
+	const subjectRef = useRef<HTMLInputElement>(null);
+	const messageRef = useRef<HTMLTextAreaElement>(null);
+	const triggerRef = useRef<HTMLAnchorElement>(null);
+	// The subject a caller suggested, while the visitor hasn't made it theirs.
+	const suggestedSubject = useRef('');
 	const titleId = useId();
 
 	const mailto = buildMailto(email, { subject, body: message });
 	const canSend = message.trim().length > 0;
 	const modifier = isMac ? '⌘' : 'Ctrl';
 
+	// Anchor above the trigger, right-aligned with it (desktop only; CSS turns
+	// the dialog into a bottom sheet on small screens). Clamped so the panel
+	// stays on screen when the trigger is scrolled out of view.
+	const anchorTo = (trigger: HTMLElement) => {
+		const rect = trigger.getBoundingClientRect();
+		setPosition({
+			bottom: Math.max(GAP, window.innerHeight - rect.top + GAP),
+			right: Math.max(0, window.innerWidth - rect.right),
+		});
+	};
+
 	const openComposer = (event: MouseEvent<HTMLAnchorElement>) => {
 		event.preventDefault();
-		// Anchor above the trigger, right-aligned with it (desktop only; CSS
-		// turns the dialog into a bottom sheet on small screens).
-		const rect = event.currentTarget.getBoundingClientRect();
-		setPosition({
-			bottom: window.innerHeight - rect.top + GAP,
-			right: window.innerWidth - rect.right,
-		});
+		anchorTo(event.currentTarget);
 		setIsMac(/Mac|iPhone|iPad/u.test(navigator.userAgent));
 		setSent(false);
 		dialogRef.current?.showModal();
+		subjectRef.current?.focus();
+	};
+
+	// Opened from elsewhere on the site (the Ask page's error notices). There
+	// is no click on the trigger, so the panel is anchored to it anyway, a
+	// given subject fills an empty field and the keyboard lands on the message.
+	const openWithDraft = (draft: ComposerDraft) => {
+		if (triggerRef.current) {
+			anchorTo(triggerRef.current);
+		}
+		setIsMac(/Mac|iPhone|iPad/u.test(navigator.userAgent));
+		setSent(false);
+		if (draft.subject && !subject) {
+			suggestedSubject.current = draft.subject;
+			setSubject(draft.subject);
+		}
+		dialogRef.current?.showModal();
+		messageRef.current?.focus();
+	};
+
+	// A ref callback instead of an effect: the listener lives as long as the
+	// dialog is mounted, and React 19 runs the returned cleanup on unmount.
+	const bindDialog = (node: HTMLDialogElement | null) => {
+		dialogRef.current = node;
+		if (!node) {
+			return;
+		}
+		const unsubscribe = onEmailComposerOpen(openWithDraft);
+		return () => {
+			unsubscribe();
+			dialogRef.current = null;
+		};
 	};
 
 	const close = () => dialogRef.current?.close();
+
+	// A suggested subject belongs to the page that asked for it. If the
+	// visitor closes without writing anything, drop it so it doesn't follow
+	// them around the site; once they type a message, the draft is theirs.
+	const onClose = () => {
+		if (
+			suggestedSubject.current &&
+			subject === suggestedSubject.current &&
+			message.trim() === ''
+		) {
+			setSubject('');
+		}
+		suggestedSubject.current = '';
+	};
 
 	const send = () => {
 		if (!canSend) {
@@ -92,6 +150,7 @@ export const EmailComposer = ({ email }: EmailComposerProps) => {
 				className="text-text hover:text-strong inline-flex items-center gap-1.5 transition-colors duration-150"
 				href={`mailto:${email}`}
 				onClick={openComposer}
+				ref={triggerRef}
 			>
 				<MailIcon aria-hidden className="size-3.5" strokeWidth={1.75} />
 				Email me
@@ -100,7 +159,8 @@ export const EmailComposer = ({ email }: EmailComposerProps) => {
 			<dialog
 				aria-labelledby={titleId}
 				className="composer-layer"
-				ref={dialogRef}
+				onClose={onClose}
+				ref={bindDialog}
 				style={{
 					'--composer-bottom': position
 						? `${position.bottom}px`
@@ -167,12 +227,11 @@ export const EmailComposer = ({ email }: EmailComposerProps) => {
 					<label className="field-row">
 						<span className="field-label">Subject</span>
 						<input
-							// The first empty field takes focus when the dialog opens.
-							autoFocus
 							className="text-small text-strong placeholder:text-placeholder min-w-0 flex-1 bg-transparent outline-none"
 							onChange={(event) => setSubject(event.target.value)}
 							onKeyDown={sendOnShortcut}
 							placeholder="Optional"
+							ref={subjectRef}
 							value={subject}
 						/>
 					</label>
@@ -183,6 +242,7 @@ export const EmailComposer = ({ email }: EmailComposerProps) => {
 						onChange={(event) => setMessage(event.target.value)}
 						onKeyDown={sendOnShortcut}
 						placeholder="What's on your mind?"
+						ref={messageRef}
 						value={message}
 					/>
 

@@ -32,10 +32,7 @@ const AskPage = () => {
 					instead.
 				</p>
 			</noscript>
-			<AskChat
-				email={email}
-				mark={<Signature className="h-4 opacity-70" />}
-			/>
+			<AskChat mark={<Signature className="h-4 opacity-70" />} />
 		</>
 	);
 };

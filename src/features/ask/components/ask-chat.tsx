@@ -17,7 +17,7 @@ const transport = new DefaultChatTransport({ api: '/api/ask' });
  * "Ask me anything": suggestions, the conversation and the question box.
  * State comes from `useChat`; there are no effects.
  */
-export const AskChat = ({ email, mark }: AskChatProps) => {
+export const AskChat = ({ mark }: AskChatProps) => {
 	const {
 		messages,
 		sendMessage,
@@ -54,12 +54,11 @@ export const AskChat = ({ email, mark }: AskChatProps) => {
 			{error ? (
 				<AskNotice
 					code={toAskErrorCode(error.message)}
-					email={email}
 					onRetry={() => regenerate()}
 				/>
 			) : null}
 			{outOfTurns ? (
-				<TurnLimit email={email} onStartOver={startOver} />
+				<TurnLimit onStartOver={startOver} />
 			) : (
 				<AskForm
 					busy={busy}
