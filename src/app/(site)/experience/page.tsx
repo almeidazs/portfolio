@@ -34,7 +34,7 @@ const ExperiencePage = () => {
 					<>
 						Download my{' '}
 						<ScribbleLink download href={profile.cv}>
-							résumé
+							resume
 						</ScribbleLink>
 						, or{' '}
 					</>

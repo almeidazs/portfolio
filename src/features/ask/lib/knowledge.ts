@@ -65,7 +65,7 @@ const loadSources = async (): Promise<KnowledgeSource[]> => {
 				`Name: ${profile.name}. Role: ${profile.role} at ${profile.company.label} (${profile.company.href}).`,
 				`Email: ${profile.email}.`,
 				`Links: ${profile.links.map((link) => `${link.label} ${link.href}`).join(', ')}.`,
-				profile.cv ? `Résumé: ${profile.cv}.` : '',
+				profile.cv ? `Resume: ${profile.cv}.` : '',
 			].join('\n'),
 		},
 		// The template's instructions live in an HTML comment; only real notes count.
