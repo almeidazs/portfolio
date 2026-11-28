@@ -54,9 +54,9 @@ export const getProject = (slug: string): Project | undefined =>
 	projects.find((project) => project.slug === slug);
 
 export const getCaseStudyParams = (): { slug: string }[] =>
-	projects
-		.filter((project) => project.hasCaseStudy)
-		.map((project) => ({ slug: project.slug }));
+	projects.flatMap((project) =>
+		project.hasCaseStudy ? [{ slug: project.slug }] : []
+	);
 
 export const getCaseStudyContent = async (
 	slug: string

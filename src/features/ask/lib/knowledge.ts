@@ -35,9 +35,11 @@ const loadSources = async (): Promise<KnowledgeSource[]> => {
 			caseStudySlugs.map((slug) => readContent(`projects/${slug}.mdx`))
 		),
 		Promise.all(
-			posts
-				.filter((post) => post.slug in postRegistry)
-				.map((post) => readContent(`blog/${post.slug}/post.mdx`))
+			posts.flatMap((post) =>
+				post.slug in postRegistry
+					? [readContent(`blog/${post.slug}/post.mdx`)]
+					: []
+			)
 		),
 	]);
 

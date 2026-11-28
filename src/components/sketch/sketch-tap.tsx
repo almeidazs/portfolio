@@ -27,7 +27,7 @@ export const SketchTap = ({
 	const touches = (edge: SketchTapProps['edges'][number]) =>
 		edge.from === active || edge.to === active;
 	const linked = new Set(
-		edges.filter(touches).flatMap((edge) => [edge.from, edge.to])
+		edges.flatMap((edge) => (touches(edge) ? [edge.from, edge.to] : []))
 	);
 	const lit = (id: string) =>
 		active === undefined || id === active || linked.has(id);

@@ -20,7 +20,6 @@ import type {
 const generator = rough.generator();
 const ROUGHNESS = 0.9;
 const BOWING = 0.9;
-const MONO_CHAR_WIDTH = 7.4;
 
 // Rough paths carry 15-digit floats; one decimal is invisible and much smaller.
 const compact = (d: string): string =>
@@ -40,16 +39,10 @@ const options = (seed: number) => ({
 	bowing: BOWING,
 });
 
-export const emptyLayer = (): SketchLayer => ({ paths: [], texts: [] });
-
 export const mergeLayers = (...layers: SketchLayer[]): SketchLayer => ({
 	paths: layers.flatMap((layer) => layer.paths),
 	texts: layers.flatMap((layer) => layer.texts),
 });
-
-/** Width a mono label needs, padding included. */
-export const labelWidth = (text: string, padding = 28): number =>
-	Math.ceil(text.length * MONO_CHAR_WIDTH + padding);
 
 const centredLabels = ({
 	x,
