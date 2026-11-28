@@ -17,10 +17,13 @@ const renderToken = (token: InlineToken, key: string) => {
 			</strong>
 		);
 	}
+	if (token.type === 'code') {
+		return <code key={key}>{token.text}</code>;
+	}
 	return <span key={key}>{token.text}</span>;
 };
 
-/** Renders the assistant's text as paragraphs with links and bold, no HTML. */
+/** Renders the assistant's text as paragraphs with links, bold and inline code, no HTML. */
 export const Answer = ({ text }: AnswerProps) => (
 	<div className="answer flex flex-col gap-4">
 		{parseAnswer(text).map(({ offset, tokens }) => (

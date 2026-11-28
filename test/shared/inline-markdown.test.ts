@@ -29,6 +29,17 @@ describe('parseAnswer', () => {
 		]);
 	});
 
+	test('parses inline code and leaves an unclosed backtick as text', () => {
+		expect(parseAnswer('Run `rock new` now')[0]?.tokens).toEqual([
+			{ type: 'text', text: 'Run ' },
+			{ type: 'code', text: 'rock new' },
+			{ type: 'text', text: ' now' },
+		]);
+		expect(parseAnswer('Run `rock ne')[0]?.tokens).toEqual([
+			{ type: 'text', text: 'Run `rock ne' },
+		]);
+	});
+
 	test('keeps paragraph keys stable while the text grows', () => {
 		const before = parseAnswer('First paragraph.\n\nSecond');
 		const after = parseAnswer(

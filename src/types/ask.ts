@@ -25,10 +25,11 @@ export interface RateLimiterOptions {
 	windowMs: number;
 }
 
-/** A piece of an answer: text, emphasis or a link the model wrote. */
+/** A piece of an answer: text, emphasis, inline code or a link the model wrote. */
 export type InlineToken =
 	| { type: 'text'; text: string }
 	| { type: 'strong'; text: string }
+	| { type: 'code'; text: string }
 	| { type: 'link'; text: string; href: string };
 
 /** A paragraph of an answer, keyed by where it starts in the text: earlier

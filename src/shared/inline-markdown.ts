@@ -1,8 +1,9 @@
 import type { AnswerBlock, InlineToken } from '@/types/ask';
 
-// [label](href) or **bold**. Anything else stays plain text.
+// [label](href), **bold** or `code`. Anything else stays plain text. A span
+// only counts once it is closed, so a half-streamed one reads as plain text.
 const inlinePattern =
-	/\[(?<label>[^\]]+)\]\((?<href>[^)\s]+)\)|\*\*(?<bold>[^*]+)\*\*/gu;
+	/\[(?<label>[^\]]+)\]\((?<href>[^)\s]+)\)|\*\*(?<bold>[^*]+)\*\*|`(?<code>[^`\n]+)`/gu;
 
 // A paragraph: lines up to the next blank line.
 const paragraphPattern = /[^\n]+(?:\n(?!\n)[^\n]*)*/gu;
@@ -21,7 +22,7 @@ const parseInline = (line: string): InlineToken[] => {
 		if (index > last) {
 			tokens.push({ type: 'text', text: line.slice(last, index) });
 		}
-		const { label, href, bold } = match.groups ?? {};
+		const { label, href, bold, code } = match.groups ?? {};
 		if (label !== undefined && href !== undefined) {
 			tokens.push(
 				isSafeHref(href)
@@ -30,6 +31,8 @@ const parseInline = (line: string): InlineToken[] => {
 			);
 		} else if (bold !== undefined) {
 			tokens.push({ type: 'strong', text: bold });
+		} else if (code !== undefined) {
+			tokens.push({ type: 'code', text: code });
 		}
 		last = index + match[0].length;
 	}
@@ -41,7 +44,7 @@ const parseInline = (line: string): InlineToken[] => {
 
 /**
  * The tiny subset of Markdown the assistant is told to write: paragraphs,
- * links and bold. Parsed to tokens, never to HTML, so nothing is injected.
+ * links, bold and inline code. Parsed to tokens, never to HTML, so nothing is injected.
  * Each paragraph is keyed by its offset, which stays put while text streams.
  */
 export const parseAnswer = (text: string): AnswerBlock[] => {
