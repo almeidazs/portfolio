@@ -27,6 +27,7 @@ export const isExternalHref = (href: string): boolean =>
 		href.startsWith('mailto:')
 	);
 
-/** Links the Next router can't handle: mail links and static files. */
+/** Links the Next router can't handle: mail links and static files on this site. */
 export const isPlainHref = (href: string): boolean =>
-	href.startsWith('mailto:') || /\.[a-z0-9]+$/iu.test(href);
+	href.startsWith('mailto:') ||
+	(href.startsWith('/') && /\.[a-z0-9]+$/iu.test(href));
