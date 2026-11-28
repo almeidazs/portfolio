@@ -34,6 +34,27 @@ describe('parseAskBody', () => {
 		expect(result.ok).toBe(true);
 	});
 
+	test('sends an earlier reply back as its answer, not as JSON', () => {
+		const reply = JSON.stringify({
+			timeline: [],
+			answer: 'I work at Rockfeller.',
+			next: ['More?'],
+		});
+		const result = parseAskBody({
+			messages: [
+				message('user', 'Where?'),
+				message('assistant', reply),
+				message('user', 'And before?'),
+			],
+		});
+		expect(result.ok).toBe(true);
+		if (result.ok) {
+			expect(result.messages[1]?.parts).toEqual([
+				{ type: 'text', text: 'I work at Rockfeller.' },
+			]);
+		}
+	});
+
 	test('rejects questions over the length limit', () => {
 		const long = 'x'.repeat(ASK_LIMITS.questionLength + 1);
 		expect(parseAskBody({ messages: [message('user', long)] })).toEqual({

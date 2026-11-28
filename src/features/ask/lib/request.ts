@@ -3,6 +3,7 @@ import type { UIMessage } from 'ai';
 import { z } from 'zod';
 
 import { ASK_LIMITS } from '@/shared/ask';
+import { parseReply } from '@/shared/reply';
 import { site } from '@/shared/site';
 import type { AskErrorCode } from '@/types/ask';
 
@@ -29,8 +30,7 @@ const messagesSchema = z.object({
 
 const textOf = (message: { parts: { type: string; text?: string }[] }) =>
 	message.parts
-		.filter((part) => part.type === 'text')
-		.map((part) => part.text ?? '')
+		.map((part) => (part.type === 'text' ? (part.text ?? '') : ''))
 		.join('');
 
 /** Validates the chat body and the limits that depend on it. */
@@ -57,11 +57,20 @@ export const parseAskBody = (
 	) {
 		return { ok: false, code: 'too_long' };
 	}
-	// Only text parts go to the model, whatever the client sent.
+	// Only text parts go to the model, whatever the client sent. An earlier
+	// reply goes back as its answer alone, not as the JSON it was sent in.
 	const clean = messages.map((message) => ({
 		id: message.id,
 		role: message.role,
-		parts: [{ type: 'text' as const, text: textOf(message) }],
+		parts: [
+			{
+				type: 'text' as const,
+				text:
+					message.role === 'assistant'
+						? parseReply(textOf(message)).answer
+						: textOf(message),
+			},
+		],
 	}));
 	return { ok: true, messages: clean };
 };

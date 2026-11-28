@@ -50,7 +50,11 @@ export const AskChat = ({ mark }: AskChatProps) => {
 	return (
 		<div className="flex flex-col gap-10">
 			<AskIntro disabled={busy || outOfTurns} onAsk={ask} />
-			<Conversation messages={messages} status={status} />
+			<Conversation
+				messages={messages}
+				onAsk={outOfTurns ? undefined : ask}
+				status={status}
+			/>
 			{error ? (
 				<AskNotice
 					code={toAskErrorCode(error.message)}

@@ -14,7 +14,8 @@ export const ASK_LIMITS = {
 	/** Questions per IP per window. */
 	perIp: 10,
 	windowMs: 60 * 60 * 1000,
-	maxOutputTokens: 600,
+	// The JSON reply (timeline, sources, follow-ups) weighs more than the text.
+	maxOutputTokens: 900,
 } as const;
 
 export const askSuggestions: readonly Suggestion[] = [

@@ -1,4 +1,5 @@
 import {
+	Output,
 	convertToModelMessages,
 	createUIMessageStreamResponse,
 	streamText,
@@ -12,6 +13,7 @@ import {
 	getSystemPrompt,
 	isAllowedOrigin,
 	parseAskBody,
+	replySchema,
 } from '@/features/ask/server';
 import { ASK_LIMITS, ASK_MODEL } from '@/shared/ask';
 import type { AskErrorCode } from '@/types/ask';
@@ -56,6 +58,9 @@ export const POST = async (request: Request) => {
 		model: ASK_MODEL,
 		system: `${await getSystemPrompt()}\n\nToday's date: ${new Date().toISOString().slice(0, 10)}.`,
 		messages: await convertToModelMessages(parsed.messages),
+		// Low, so a small model sticks to the question instead of wandering.
+		temperature: 0.2,
+		output: Output.object({ schema: replySchema }),
 		maxOutputTokens: ASK_LIMITS.maxOutputTokens,
 	});
 
