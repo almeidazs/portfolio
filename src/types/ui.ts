@@ -62,6 +62,8 @@ export interface ScribbleButtonProps {
 	children: ReactNode;
 	onClick: () => void;
 	disabled?: boolean;
+	/** Draw the hand-made underline. Defaults to true. */
+	underlined?: boolean;
 }
 
 export interface SignatureProps {

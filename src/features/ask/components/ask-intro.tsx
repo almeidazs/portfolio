@@ -20,6 +20,7 @@ export const AskIntro = ({ disabled, onAsk }: AskIntroProps) => (
 				<ScribbleButton
 					disabled={disabled}
 					onClick={() => onAsk(suggestion.question)}
+					underlined={false}
 				>
 					{suggestion.label}
 				</ScribbleButton>
