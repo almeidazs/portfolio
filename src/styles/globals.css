@@ -92,6 +92,9 @@
 	--duration-quick: 150ms;
 	--duration-fast: 250ms;
 	--duration-medium: 350ms;
+	--duration-composer: 500ms;
+	--duration-composer-out: 700ms;
+	--ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
 	--duration-draw: 700ms;
 
 	/* Paper texture: fine grain (inline SVG noise) over soft mottling (radial
@@ -487,13 +490,43 @@
 	.composer-layer::backdrop {
 		background: transparent;
 	}
+	/* Open and close both ease through transitions: `display` and `overlay`
+	   are held with allow-discrete so the dialog stays painted while it fades
+	   out. Browsers without that support simply close instantly. */
+	.composer-layer {
+		opacity: 0;
+		transition:
+			opacity var(--duration-composer-out) var(--ease-soft),
+			display var(--duration-composer-out) allow-discrete,
+			overlay var(--duration-composer-out) allow-discrete;
+	}
+	.composer-layer[open] {
+		opacity: 1;
+		transition:
+			opacity var(--duration-composer) var(--ease-out),
+			display var(--duration-composer) allow-discrete,
+			overlay var(--duration-composer) allow-discrete;
+	}
+	@starting-style {
+		.composer-layer[open] {
+			opacity: 0;
+		}
+	}
 	.composer {
 		@apply bg-fill-1 text-text shadow-float absolute inset-x-0 bottom-0 overflow-hidden;
 		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		transform-origin: bottom right;
+		transform: translateY(16px) scale(0.96);
+		transition: transform var(--duration-composer-out) var(--ease-soft);
 	}
 	.composer-layer[open] .composer {
-		animation: composer-in var(--duration-medium) var(--ease-out);
+		transform: none;
+		transition: transform var(--duration-composer) var(--ease-out);
+	}
+	@starting-style {
+		.composer-layer[open] .composer {
+			transform: translateY(16px) scale(0.96);
+		}
 	}
 	@media (width >= 40rem) {
 		.composer {
@@ -582,13 +615,6 @@
 @keyframes thinking {
 	from {
 		width: 0;
-	}
-}
-
-@keyframes composer-in {
-	from {
-		opacity: 0;
-		transform: translateY(6px) scale(0.98);
 	}
 }
 

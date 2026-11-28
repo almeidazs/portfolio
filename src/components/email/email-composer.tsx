@@ -128,7 +128,7 @@ export const EmailComposer = ({ email }: EmailComposerProps) => {
 						</h2>
 						<button
 							aria-label="Close"
-							className="text-muted hover:bg-tint-hover hover:text-strong grid size-7 place-items-center rounded-full transition-colors duration-150"
+							className="text-muted hover:bg-tint-hover hover:text-strong grid size-7 place-items-center rounded-full transition-colors duration-300"
 							onClick={close}
 							type="button"
 						>
