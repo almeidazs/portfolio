@@ -68,7 +68,7 @@ export const experience = [
 				at: '2026-08',
 				title: 'Telemetry, so a bug has one shape',
 				description:
-					'Every service logged in its own format, and nothing tied a single request across them. Debugging meant reading four log styles and guessing which line belonged to which user. @rockdev/telemetry gave all of them structured JSON logs, a request identifier that survives the hop, traces, metrics, and sanitisation so an attribute never carries something it should not.',
+					'Every service logged in its own format, and nothing tied a single request across them. Debugging meant reading four log styles and guessing which line belonged to which user. franchising/telemetry gave all of them structured JSON logs, a request identifier that survives the hop, traces, metrics, and sanitisation so an attribute never carries something it should not.',
 				tech: ['OpenTelemetry', 'NestJS', 'Pino', 'Fastify'],
 			},
 			{
@@ -87,7 +87,7 @@ export const experience = [
 			},
 			{
 				at: '2026-08',
-				title: '@rockdev/ui, one button instead of four',
+				title: 'franchising/ui, one button instead of four',
 				description:
 					'The same component existed in four products, each a little different, each with its own accessibility bugs. A shared React library fixed the drift: accessible primitives, semantic theme tokens and a stylesheet that ships ready, so a new screen looks like the company instead of looking like whoever built it.',
 				tech: ['React', 'Tailwind CSS'],
