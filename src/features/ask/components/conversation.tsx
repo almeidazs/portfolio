@@ -3,7 +3,7 @@ import type { ConversationProps } from '@/types/ask';
 import { textOf } from '../lib/messages';
 import { Answer } from './answer';
 
-/** Questions in strong text, answers as prose; a caret while streaming. */
+/** Questions in strong text on the right, answers as prose; a caret while streaming. */
 export const Conversation = ({ messages, status }: ConversationProps) => {
 	if (messages.length === 0) {
 		return null;
@@ -13,7 +13,10 @@ export const Conversation = ({ messages, status }: ConversationProps) => {
 		<ol aria-live="polite" className="flex flex-col gap-8">
 			{messages.map((message) =>
 				message.role === 'user' ? (
-					<li className="text-strong font-medium" key={message.id}>
+					<li
+						className="text-strong max-w-[85%] self-end font-medium"
+						key={message.id}
+					>
 						{textOf(message)}
 					</li>
 				) : (
