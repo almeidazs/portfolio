@@ -54,7 +54,7 @@ export const POST = async (request: Request) => {
 
 	const result = streamText({
 		model: ASK_MODEL,
-		system: await getSystemPrompt(),
+		system: `${await getSystemPrompt()}\n\nToday's date: ${new Date().toISOString().slice(0, 10)}.`,
 		messages: await convertToModelMessages(parsed.messages),
 		maxOutputTokens: ASK_LIMITS.maxOutputTokens,
 	});
