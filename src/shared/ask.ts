@@ -2,7 +2,7 @@ import type { AskErrorCode, Suggestion } from '@/types/ask';
 
 /** Model id from the AI Gateway catalogue; overridable per environment. */
 export const ASK_MODEL =
-	process.env.AI_GATEWAY_MODEL ?? 'anthropic/claude-haiku-5.5';
+	process.env.AI_GATEWAY_MODEL ?? 'google/gemini-2.5-flash-lite';
 
 export const ASK_LIMITS = {
 	/** Characters per question. */
