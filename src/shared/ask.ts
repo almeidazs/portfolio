@@ -16,6 +16,30 @@ export const ASK_LIMITS = {
 	windowMs: 60 * 60 * 1000,
 	// The JSON reply (timeline, sources, follow-ups) weighs more than the text.
 	maxOutputTokens: 900,
+	/** Characters of an earlier reply the client may send back (the JSON a reply can be). */
+	replyLength: 6000,
+} as const;
+
+/**
+ * Replies are cached across visitors: the same question, in the same
+ * conversation, on the same day and with the same knowledge gets the same
+ * answer without a model call. The key carries all of that, so changing the
+ * content, the prompt or the model starts a fresh cache by itself.
+ */
+export const ASK_CACHE = {
+	/** Bump to discard every stored reply (a new reply shape, say). */
+	version: 1,
+	/** Namespaced: on Hobby, every project in the team shares one cache. */
+	namespace: 'almeidazs:ask:reply',
+	tag: 'ask-reply',
+	ttlSeconds: 24 * 60 * 60,
+	/** The cache is an optimisation: past this, a read or write is skipped. */
+	timeoutMs: 400,
+	/** Longest a request waits for an identical one that is generating. */
+	flightTimeoutMs: 25_000,
+	/** Pause between replayed pieces, so a cached reply still types out. */
+	replayDelayMs: 6,
+	replayPieceLength: 32,
 } as const;
 
 export const askSuggestions: readonly Suggestion[] = [

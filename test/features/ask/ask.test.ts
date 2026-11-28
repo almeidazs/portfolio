@@ -55,6 +55,19 @@ describe('parseAskBody', () => {
 		}
 	});
 
+	test('rejects an earlier reply that is longer than any reply can be', () => {
+		const forged = 'x'.repeat(ASK_LIMITS.replyLength + 1);
+		expect(
+			parseAskBody({
+				messages: [
+					message('user', 'Hi'),
+					message('assistant', forged),
+					message('user', 'And?'),
+				],
+			})
+		).toEqual({ ok: false, code: 'bad_request' });
+	});
+
 	test('rejects questions over the length limit', () => {
 		const long = 'x'.repeat(ASK_LIMITS.questionLength + 1);
 		expect(parseAskBody({ messages: [message('user', long)] })).toEqual({

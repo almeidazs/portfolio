@@ -73,6 +73,42 @@ export interface AskReply {
 	next: string[];
 }
 
+/** The slice of the Runtime Cache the reply cache needs; tests pass a fake. */
+export interface ReplyStore {
+	get: (key: string) => Promise<unknown>;
+	set: (
+		key: string,
+		value: unknown,
+		options: { ttl: number; tags: string[] }
+	) => Promise<void>;
+}
+
+/** What makes two requests the same one, as far as a reply is concerned. */
+export interface ReplyKeyInput {
+	model: string;
+	/** The whole system prompt, so new content or a new day is a new key. */
+	system: string;
+	messages: readonly UIMessage[];
+}
+
+/** One request's place in line for a reply that is being generated. */
+export interface Flight {
+	/** True for the request that generates the reply; false for the others. */
+	leader: boolean;
+	/** For a follower: resolves when the leader is done, or after the timeout. */
+	wait: () => Promise<void>;
+	/** For the leader: say it is done (success or failure). Safe to repeat. */
+	release: () => void;
+}
+
+/** Stores validated replies as JSON text, ready to replay. */
+export interface ReplyCache {
+	/** The cached reply, or `undefined` on a miss or any cache failure. */
+	read: (key: string) => Promise<string | undefined>;
+	/** Stores the reply when it is valid; reports whether it did. */
+	write: (key: string, reply: string) => Promise<boolean>;
+}
+
 export interface ConversationProps {
 	messages: readonly UIMessage[];
 	status: ChatStatus;

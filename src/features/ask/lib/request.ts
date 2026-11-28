@@ -50,6 +50,17 @@ export const parseAskBody = (
 	if (questions.length > ASK_LIMITS.turns) {
 		return { ok: false, code: 'turn_limit' };
 	}
+	// An earlier reply comes back from the client, so it is not trusted to be
+	// the size a reply can be: a forged one would inflate every prompt.
+	if (
+		messages.some(
+			(message) =>
+				message.role === 'assistant' &&
+				textOf(message).length > ASK_LIMITS.replyLength
+		)
+	) {
+		return { ok: false, code: 'bad_request' };
+	}
 	if (
 		questions.some(
 			(message) => textOf(message).length > ASK_LIMITS.questionLength
